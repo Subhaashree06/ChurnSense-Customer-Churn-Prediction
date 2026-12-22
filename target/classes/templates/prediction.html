@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: header-head('ML Churn Prediction Engine')}"></head>
+<body>
+<nav th:replace="~{fragments/header :: navbar}"></nav>
+<div th:replace="~{fragments/header :: alerts}"></div>
+<div th:replace="~{fragments/header :: upload-modal}"></div>
+
+<div class="container-fluid px-4 py-3">
+    <!-- Header -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4">
+        <div>
+            <h3 class="fw-bold mb-1">
+                <i class="fa-solid fa-brain text-primary me-2"></i>Module 2: Intelligent Customer Churn Prediction Engine
+            </h3>
+            <p class="text-muted small mb-0">
+                Train, compare, and execute machine learning models using Weka: Logistic Regression, Decision Tree (J48), and Random Forest.
+            </p>
+        </div>
+        <div class="d-flex gap-2 mt-3 mt-md-0">
+            <form th:action="@{/prediction/train}" method="post" class="d-inline">
+                <button type="submit" class="btn btn-primary btn-sm">
+                    <i class="fa-solid fa-sync me-1"></i> Retrain & 10-Fold Cross-Validate All
+                </button>
+            </form>
+            <button type="button" class="btn btn-outline-success btn-sm" data-bs-toggle="modal" data-bs-target="#batchPredictModal">
+                <i class="fa-solid fa-bolt me-1"></i> Batch Predict Customers
+            </button>
+        </div>
+    </div>
+
+    <!-- Algorithm Comparison Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4" th:each="m : ${models}">
+            <div class="card h-100 shadow-sm border-top border-4"
+                 th:classappend="${m.algorithmName.contains('Random Forest') ? 'border-primary' : (m.algorithmName.contains('Decision Tree') ? 'border-success' : 'border-info')}">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h5 class="fw-bold mb-0" th:text="${m.algorithmName}">Random Forest</h5>
+                        <span class="badge bg-light text-dark border small" th:text="${m.evaluationMethod}">10-Fold CV</span>
+                    </div>
+
+                    <div class="display-6 fw-bold text-primary my-2" th:text="${m.accuracy} + '%'">82.4%</div>
+                    <div class="text-muted small mb-3">Overall Prediction Accuracy</div>
+
+                    <div class="row g-2 text-center border-top pt-2">
+                        <div class="col-4">
+                            <span class="text-muted small d-block">Precision</span>
+                            <strong class="text-success" th:text="${m.precisionScore} + '%'">79.2%</strong>
+                        </div>
+                        <div class="col-4">
+                            <span class="text-muted small d-block">Recall</span>
+                            <strong class="text-warning" th:text="${m.recallScore} + '%'">76.4%</strong>
+                        </div>
+                        <div class="col-4">
+                            <span class="text-muted small d-block">F1-Score</span>
+                            <strong class="text-purple" th:text="${m.f1Score} + '%'">77.8%</strong>
+                        </div>
+                    </div>
+
+                    <div class="mt-3 small text-muted d-flex justify-content-between">
+                        <span>ROC-AUC: <strong th:text="${m.rocArea}">0.86</strong></span>
+                        <span>Time: <strong th:text="${m.trainingTimeMs} + 'ms'">120ms</strong></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Model Comparison Chart & Confusion Matrix -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-7">
+            <div class="card h-100 shadow-sm">
+                <div class="card-header bg-white">
+                    <i class="fa-solid fa-chart-column text-primary me-2"></i>
+                    <span class="fw-bold">Model Metrics Benchmark (Accuracy, Precision, Recall, F1-Score)</span>
+                </div>
+                <div class="card-body">
+                    <div style="height: 310px;">
+                        <canvas id="predictionComparisonChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card h-100 shadow-sm">
+                <div class="card-header bg-white">
+                    <i class="fa-solid fa-table-cells text-primary me-2"></i>
+                    <span class="fw-bold">Confusion Matrix Breakdown (10-Fold CV)</span>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-bordered text-center align-middle mb-0 small">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Algorithm</th>
+                                    <th>True Pos (TP)</th>
+                                    <th>False Pos (FP)</th>
+                                    <th>True Neg (TN)</th>
+                                    <th>False Neg (FN)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="m : ${models}">
+                                    <td class="fw-bold text-start" th:text="${m.algorithmName}">Random Forest</td>
+                                    <td><span class="badge bg-success-subtle text-success fw-bold" th:text="${m.truePositive != null ? m.truePositive : 0}">0</span></td>
+                                    <td><span class="badge bg-danger-subtle text-danger fw-bold" th:text="${m.falsePositive != null ? m.falsePositive : 0}">0</span></td>
+                                    <td><span class="badge bg-primary-subtle text-primary fw-bold" th:text="${m.trueNegative != null ? m.trueNegative : 0}">0</span></td>
+                                    <td><span class="badge bg-warning-subtle text-warning fw-bold" th:text="${m.falseNegative != null ? m.falseNegative : 0}">0</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="p-3 text-muted small border-top">
+                        <i class="fa-solid fa-circle-info text-info me-1"></i>
+                        <strong>TP:</strong> Correctly predicted churned customers. 
+                        <strong>TN:</strong> Correctly predicted loyal customers.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Interactive Real-Time Prediction Sandbox Simulator -->
+    <div class="card shadow-sm mb-4 border-primary">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <span>
+                <i class="fa-solid fa-flask me-2"></i>
+                <span class="fw-bold">Interactive Real-Time Customer Churn Prediction Simulator</span>
+            </span>
+            <span class="badge bg-light text-primary">Live Weka Sandbox</span>
+        </div>
+        <div class="card-body">
+            <p class="text-muted small mb-4">
+                Configure custom attributes below to test individual churn likelihood in real-time. 
+                The system runs instant Weka inference, evaluates risk tier, calculates churn probability, explains key drivers, and formulates personalized retention strategies.
+            </p>
+
+            <form id="simulatorForm" class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Contract Type</label>
+                    <select class="form-select" id="simContract">
+                        <option value="Month-to-month" selected>Month-to-month</option>
+                        <option value="One year">One year</option>
+                        <option value="Two year">Two year</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label fw-semibold">Tenure (Months)</label>
+                    <input type="number" class="form-control" id="simTenure" value="6" min="1" max="72">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label fw-semibold">Monthly Spend ($)</label>
+                    <input type="number" step="0.01" class="form-control" id="simMonthlyCharges" value="85.00">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label fw-semibold text-danger">Complaints Logged</label>
+                    <input type="number" class="form-control" id="simComplaints" value="3" min="0" max="10">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Internet Service</label>
+                    <select class="form-select" id="simInternet">
+                        <option value="Fiber optic" selected>Fiber optic</option>
+                        <option value="DSL">DSL</option>
+                        <option value="No">No</option>
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Tech Support</label>
+                    <select class="form-select" id="simTechSupport">
+                        <option value="No" selected>No</option>
+                        <option value="Yes">Yes</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Payment Method</label>
+                    <select class="form-select" id="simPayment">
+                        <option value="Electronic check" selected>Electronic check</option>
+                        <option value="Credit card (automatic)">Credit card (automatic)</option>
+                        <option value="Bank transfer (automatic)">Bank transfer (automatic)</option>
+                        <option value="Mailed check">Mailed check</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Online Security</label>
+                    <select class="form-select" id="simOnlineSecurity">
+                        <option value="No" selected>No</option>
+                        <option value="Yes">Yes</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">ML Algorithm</label>
+                    <select class="form-select" id="simAlgorithm">
+                        <option value="Random Forest" selected>Random Forest</option>
+                        <option value="Decision Tree (J48)">Decision Tree (J48)</option>
+                        <option value="Logistic Regression">Logistic Regression</option>
+                    </select>
+                </div>
+
+                <div class="col-12 text-end mt-3">
+                    <button type="button" class="btn btn-primary px-4" id="btnSimulate">
+                        <i class="fa-solid fa-play me-1"></i> Execute Weka Churn Prediction
+                    </button>
+                </div>
+            </form>
+
+            <!-- Simulation Result Card (Revealed via JS) -->
+            <div id="simResultContainer" class="mt-4" style="display: none;">
+                <div class="card border-2 shadow">
+                    <div class="card-header d-flex justify-content-between align-items-center bg-light">
+                        <h6 class="fw-bold mb-0">
+                            <i class="fa-solid fa-square-poll-vertical text-primary me-2"></i>Live Simulation Output
+                        </h6>
+                        <span class="badge bg-dark" id="resAlgorithm">Random Forest</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="row align-items-center mb-3">
+                            <div class="col-md-4 text-center border-end">
+                                <div class="text-muted small">Calculated Churn Probability</div>
+                                <div class="display-5 fw-bold" id="resProbability">0%</div>
+                                <div class="mt-1">
+                                    <span class="badge fs-6" id="resPredictionBadge">Likely to Leave: Yes</span>
+                                </div>
+                            </div>
+                            <div class="col-md-8 ps-md-4">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span class="fw-semibold small">Risk Classification Tier:</span>
+                                    <span class="badge fs-6" id="resRiskBadge">HIGH RISK</span>
+                                </div>
+                                <div class="progress progress-prob mb-3" style="height: 12px;">
+                                    <div class="progress-bar" id="resProgressBar" style="width: 0%;"></div>
+                                </div>
+                                <div class="alert alert-danger py-2 small mb-0" id="resExplanation">
+                                    Diagnostic explanation...
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Retention Strategy Box -->
+                        <div class="retention-box mt-3">
+                            <h6 class="fw-bold text-success mb-2">
+                                <i class="fa-solid fa-hand-holding-heart me-2"></i>Personalized Retention Strategy
+                            </h6>
+                            <div class="row g-2 small">
+                                <div class="col-md-4">
+                                    <strong>Discount Incentive:</strong>
+                                    <div class="text-muted" id="resDiscount">-</div>
+                                </div>
+                                <div class="col-md-4">
+                                    <strong>Loyalty Benefit:</strong>
+                                    <div class="text-muted" id="resLoyalty">-</div>
+                                </div>
+                                <div class="col-md-4">
+                                    <strong>Priority Support:</strong>
+                                    <div class="text-muted" id="resSupport">-</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Batch Predict Modal -->
+<div class="modal fade" id="batchPredictModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form th:action="@{/prediction/batch}" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fa-solid fa-bolt me-2 text-warning"></i>Batch Predict All Customers
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-muted small">
+                        This operation evaluates all customer profiles in the database using the selected Weka algorithm, 
+                        updates their churn likelihood, assigns risk tiers, and generates explainability & retention profiles.
+                    </p>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Choose Machine Learning Algorithm</label>
+                        <select class="form-select" name="algorithm">
+                            <option value="Random Forest" selected>Random Forest (Recommended)</option>
+                            <option value="Decision Tree (J48)">Decision Tree (J48)</option>
+                            <option value="Logistic Regression">Logistic Regression</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fa-solid fa-play me-1"></i> Start Batch Prediction
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<div th:replace="~{fragments/footer :: scripts}"></div>
+
+<script th:inline="javascript">
+    document.addEventListener("DOMContentLoaded", function () {
+        // Render comparison chart from server data
+        const models = /*[[${models}]]*/ [];
+        if (models && models.length > 0) {
+            const ctx = document.getElementById('predictionComparisonChart');
+            if (ctx) {
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: models.map(m => m.algorithmName),
+                        datasets: [
+                            { label: 'Accuracy (%)', data: models.map(m => m.accuracy), backgroundColor: '#3b82f6' },
+                            { label: 'Precision (%)', data: models.map(m => m.precisionScore), backgroundColor: '#10b981' },
+                            { label: 'Recall (%)', data: models.map(m => m.recallScore), backgroundColor: '#f59e0b' },
+                            { label: 'F1-Score (%)', data: models.map(m => m.f1Score), backgroundColor: '#8b5cf6' }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: { beginAtZero: false, min: 50, max: 100 }
+                        }
+                    }
+                });
+            }
+        }
+
+        // Live Simulation handler
+        const btnSimulate = document.getElementById('btnSimulate');
+        if (btnSimulate) {
+            btnSimulate.addEventListener('click', function () {
+                const payload = {
+                    contract: document.getElementById('simContract').value,
+                    tenure: parseInt(document.getElementById('simTenure').value),
+                    monthlyCharges: parseFloat(document.getElementById('simMonthlyCharges').value),
+                    complaints: parseInt(document.getElementById('simComplaints').value),
+                    internetService: document.getElementById('simInternet').value,
+                    techSupport: document.getElementById('simTechSupport').value,
+                    paymentMethod: document.getElementById('simPayment').value,
+                    onlineSecurity: document.getElementById('simOnlineSecurity').value,
+                    phoneService: 'Yes',
+                    paperlessBilling: 'Yes'
+                };
+                const algorithm = document.getElementById('simAlgorithm').value;
+
+                fetch('/prediction/simulate?algorithm=' + encodeURIComponent(algorithm), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById('simResultContainer').style.display = 'block';
+                        document.getElementById('resAlgorithm').textContent = data.algorithmUsed;
+                        document.getElementById('resProbability').textContent = data.churnProbabilityPercent + '%';
+                        
+                        const predBadge = document.getElementById('resPredictionBadge');
+                        predBadge.textContent = 'Likely to Leave: ' + data.predictedChurn;
+                        predBadge.className = 'badge fs-6 ' + (data.predictedChurn === 'Yes' ? 'bg-danger' : 'bg-success');
+
+                        const riskBadge = document.getElementById('resRiskBadge');
+                        riskBadge.textContent = data.riskLevelDisplayName;
+                        riskBadge.className = 'badge fs-6 ' + (data.riskLevel === 'HIGH' ? 'badge-risk-high' : (data.riskLevel === 'MEDIUM' ? 'badge-risk-medium' : 'badge-risk-low'));
+
+                        const progressBar = document.getElementById('resProgressBar');
+                        progressBar.style.width = data.churnProbabilityPercent + '%';
+                        progressBar.className = 'progress-bar ' + (data.churnProbability >= 0.70 ? 'bg-danger' : (data.churnProbability >= 0.35 ? 'bg-warning' : 'bg-success'));
+
+                        document.getElementById('resProbability').className = 'display-5 fw-bold ' + 
+                            (data.churnProbability >= 0.70 ? 'text-danger' : (data.churnProbability >= 0.35 ? 'text-warning' : 'text-success'));
+
+                        document.getElementById('resExplanation').textContent = data.explanation;
+                        document.getElementById('resDiscount').textContent = data.discountOffer;
+                        document.getElementById('resLoyalty').textContent = data.loyaltyBenefit;
+                        document.getElementById('resSupport').textContent = data.prioritySupport;
+
+                        document.getElementById('simResultContainer').scrollIntoView({ behavior: 'smooth' });
+                    } else {
+                        alert("Simulation error: " + data.message);
+                    }
+                })
+                .catch(err => alert("Simulation failed: " + err));
+            });
+        }
+    });
+</script>
+</body>
+</html>

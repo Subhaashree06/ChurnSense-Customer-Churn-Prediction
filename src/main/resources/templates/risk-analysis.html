@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: header-head('Java Churn Risk Analysis Engine')}"></head>
+<body>
+<nav th:replace="~{fragments/header :: navbar}"></nav>
+<div th:replace="~{fragments/header :: alerts}"></div>
+<div th:replace="~{fragments/header :: upload-modal}"></div>
+
+<div class="container-fluid px-4 py-3">
+    <!-- Header -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4">
+        <div>
+            <h3 class="fw-bold mb-1">
+                <i class="fa-solid fa-sliders text-primary me-2"></i>Module 2: Java-Based Customer Churn Risk Analysis & Classification
+            </h3>
+            <p class="text-muted small mb-0">
+                Rule-driven customer risk scoring engine powered by pure Java classes, OOP design, conditional logic, Collections, and Java Streams.
+            </p>
+        </div>
+        <div class="d-flex gap-2 mt-3 mt-md-0">
+            <form th:action="@{/risk-analysis/recalculate}" method="post" class="d-inline">
+                <button type="submit" class="btn btn-primary btn-sm">
+                    <i class="fa-solid fa-arrows-rotate me-1"></i> Recalculate All Scores
+                </button>
+            </form>
+            <a th:href="@{/customers}" class="btn btn-outline-secondary btn-sm">
+                <i class="fa-solid fa-users me-1"></i> Customer Directory
+            </a>
+        </div>
+    </div>
+
+    <!-- Rule Engine Architecture Cards -->
+    <div class="row g-4 mb-4">
+        <!-- Business Rules Matrix -->
+        <div class="col-lg-7">
+            <div class="card h-100 shadow-sm border-top border-4 border-primary">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <div>
+                        <i class="fa-solid fa-list-check text-primary me-2"></i>
+                        <span class="fw-bold">Configurable Java Business Rules (Max 100 Points)</span>
+                    </div>
+                    <span class="badge bg-light text-dark border">OOP Strategy Pattern</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 small">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Rule Name</th>
+                                <th>Condition</th>
+                                <th class="text-center">Points</th>
+                                <th>Risk Rationale</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="fw-bold">Contract Commitment Rule</td>
+                                <td>Month-to-month Contract</td>
+                                <td class="text-center"><span class="badge bg-danger">+25 pts</span></td>
+                                <td class="text-muted">Zero lock-in friction; customer can leave anytime.</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold">Complaints Friction Rule</td>
+                                <td>More than 3 complaints logged</td>
+                                <td class="text-center"><span class="badge bg-danger">+25 pts</span></td>
+                                <td class="text-muted">High dissatisfaction indicated by unresolved support tickets.</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold">Tenure Stability Rule</td>
+                                <td>Tenure below 6 months</td>
+                                <td class="text-center"><span class="badge bg-warning text-dark">+20 pts</span></td>
+                                <td class="text-muted">Early onboarding phase shows highest customer volatility.</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold">Monthly Spending Rule</td>
+                                <td>Monthly charges &gt; $80.00</td>
+                                <td class="text-center"><span class="badge bg-warning text-dark">+15 pts</span></td>
+                                <td class="text-muted">Premium spend creates acute sensitivity to rival discounts.</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold">Tech Support Coverage Rule</td>
+                                <td>No Technical Support Add-on</td>
+                                <td class="text-center"><span class="badge bg-info text-dark">+10 pts</span></td>
+                                <td class="text-muted">Broadband customers lacking support face outage frustration.</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold">Online Security Rule</td>
+                                <td>No Online Security Add-on</td>
+                                <td class="text-center"><span class="badge bg-secondary">+5 pts</span></td>
+                                <td class="text-muted">Fewer ecosystem touchpoints reduce account retention.</td>
+                            </tr>
+                        </tbody>
+                        <tfoot class="table-light">
+                            <tr>
+                                <td colspan="2" class="fw-bold">Maximum Cumulative Risk Score</td>
+                                <td class="text-center fw-bold text-primary">100 pts</td>
+                                <td class="text-muted">Scores capped between 0 and 100</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Risk Classification Tiers -->
+        <div class="col-lg-5">
+            <div class="card h-100 shadow-sm border-top border-4 border-warning">
+                <div class="card-header bg-white">
+                    <i class="fa-solid fa-layer-group text-warning me-2"></i>
+                    <span class="fw-bold">Risk Classification Categories</span>
+                </div>
+                <div class="card-body">
+                    <!-- Low Risk -->
+                    <div class="p-3 mb-3 border rounded bg-success-subtle border-success">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <h6 class="fw-bold text-success mb-0">Low Risk Tier</h6>
+                            <span class="badge bg-success">0 - 30 Points</span>
+                        </div>
+                        <p class="small text-muted mb-0">
+                            Stable relationship, long contract commitment, minimal complaints. Maintain standard loyalty surveys.
+                        </p>
+                    </div>
+
+                    <!-- Medium Risk -->
+                    <div class="p-3 mb-3 border rounded bg-warning-subtle border-warning">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <h6 class="fw-bold text-warning mb-0">Medium Risk Tier</h6>
+                            <span class="badge bg-warning text-dark">31 - 60 Points</span>
+                        </div>
+                        <p class="small text-muted mb-0">
+                            Noticeable friction detected (e.g. moderate complaints or short tenure). Offer contract upgrades and priority routing.
+                        </p>
+                    </div>
+
+                    <!-- High Risk -->
+                    <div class="p-3 border rounded bg-danger-subtle border-danger">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <h6 class="fw-bold text-danger mb-0">High Risk Tier</h6>
+                            <span class="badge bg-danger">61 - 100 Points</span>
+                        </div>
+                        <p class="small text-muted mb-0">
+                            Critical flight risk. Multiple risk rules triggered simultaneously. Immediate retention outreach and discount packages mandatory.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Interactive Java Rule Simulator Sandbox -->
+    <div class="card shadow-sm mb-4 border-primary">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <span>
+                <i class="fa-solid fa-calculator me-2"></i>
+                <span class="fw-bold">Interactive Java Churn Risk Simulator Sandbox</span>
+            </span>
+            <span class="badge bg-light text-primary">Live Rule Engine</span>
+        </div>
+        <div class="card-body">
+            <p class="text-muted small mb-4">
+                Configure customer attributes below to test the Java Rule Engine in real-time. 
+                The system evaluates business rules, sums points, categorizes risk tier, and formulates retention strategies.
+            </p>
+
+            <form id="simulatorForm" class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Contract Type</label>
+                    <select class="form-select" id="simContract">
+                        <option value="Month-to-month" selected>Month-to-month (+25 pts)</option>
+                        <option value="One year">One year (+8 pts)</option>
+                        <option value="Two year">Two year (0 pts)</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label fw-semibold">Tenure (Months)</label>
+                    <input type="number" class="form-control" id="simTenure" value="4" min="1" max="72">
+                    <div class="form-text">&lt; 6 mos = +20 pts</div>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label fw-semibold">Monthly Spend ($)</label>
+                    <input type="number" step="0.01" class="form-control" id="simMonthlyCharges" value="88.50">
+                    <div class="form-text">&gt; $80 = +15 pts</div>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label fw-semibold text-danger">Complaints</label>
+                    <input type="number" class="form-control" id="simComplaints" value="4" min="0" max="10">
+                    <div class="form-text">&gt; 3 = +25 pts</div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Internet Service</label>
+                    <select class="form-select" id="simInternet">
+                        <option value="Fiber optic" selected>Fiber optic</option>
+                        <option value="DSL">DSL</option>
+                        <option value="No">No</option>
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Tech Support Addon</label>
+                    <select class="form-select" id="simTechSupport">
+                        <option value="No" selected>No (+10 pts)</option>
+                        <option value="Yes">Yes (0 pts)</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Online Security Addon</label>
+                    <select class="form-select" id="simOnlineSecurity">
+                        <option value="No" selected>No (+5 pts)</option>
+                        <option value="Yes">Yes (0 pts)</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Payment Method</label>
+                    <select class="form-select" id="simPayment">
+                        <option value="Electronic check" selected>Electronic check</option>
+                        <option value="Credit card (automatic)">Credit card (automatic)</option>
+                        <option value="Bank transfer (automatic)">Bank transfer (automatic)</option>
+                        <option value="Mailed check">Mailed check</option>
+                    </select>
+                </div>
+
+                <div class="col-12 text-end mt-3">
+                    <button type="button" class="btn btn-primary px-4" id="btnSimulate">
+                        <i class="fa-solid fa-play me-1"></i> Execute Java Rule Evaluation
+                    </button>
+                </div>
+            </form>
+
+            <!-- Simulation Result Card -->
+            <div id="simResultContainer" class="mt-4" style="display: none;">
+                <div class="card border-2 shadow">
+                    <div class="card-header d-flex justify-content-between align-items-center bg-light">
+                        <h6 class="fw-bold mb-0">
+                            <i class="fa-solid fa-square-poll-vertical text-primary me-2"></i>Java Rule Engine Evaluation Result
+                        </h6>
+                        <span class="badge bg-dark">Real-Time OOP Assessment</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="row align-items-center mb-3">
+                            <div class="col-md-4 text-center border-end">
+                                <div class="text-muted small">Calculated Risk Score</div>
+                                <div class="display-5 fw-bold" id="resScore">0/100</div>
+                                <div class="mt-1">
+                                    <span class="badge fs-6" id="resRiskBadge">HIGH RISK</span>
+                                </div>
+                            </div>
+                            <div class="col-md-8 ps-md-4">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span class="fw-semibold small">Cumulative Risk Score Meter:</span>
+                                    <span class="fw-bold small" id="resMeterLabel">0/100</span>
+                                </div>
+                                <div class="progress progress-prob mb-3" style="height: 12px;">
+                                    <div class="progress-bar" id="resProgressBar" style="width: 0%;"></div>
+                                </div>
+                                <div class="alert alert-secondary py-2 small mb-0" id="resExplanation">
+                                    Explanation...
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Contributing Rules List -->
+                        <div class="mb-3">
+                            <strong class="small text-secondary d-block mb-1">Triggered Contributing Risk Factors:</strong>
+                            <div id="resFactorsList" class="d-flex flex-wrap gap-2"></div>
+                        </div>
+
+                        <!-- Retention Strategy Box -->
+                        <div class="retention-box">
+                            <h6 class="fw-bold text-success mb-2">
+                                <i class="fa-solid fa-hand-holding-heart me-2"></i>Personalized Retention Recommendation
+                            </h6>
+                            <div class="row g-2 small">
+                                <div class="col-md-4">
+                                    <strong>Discount Incentive:</strong>
+                                    <div class="text-muted" id="resDiscount">-</div>
+                                </div>
+                                <div class="col-md-4">
+                                    <strong>Loyalty Benefit:</strong>
+                                    <div class="text-muted" id="resLoyalty">-</div>
+                                </div>
+                                <div class="col-md-4">
+                                    <strong>Priority Support:</strong>
+                                    <div class="text-muted" id="resSupport">-</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<div th:replace="~{fragments/footer :: scripts}"></div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const btnSimulate = document.getElementById('btnSimulate');
+        if (btnSimulate) {
+            btnSimulate.addEventListener('click', function () {
+                const payload = {
+                    contract: document.getElementById('simContract').value,
+                    tenure: parseInt(document.getElementById('simTenure').value),
+                    monthlyCharges: parseFloat(document.getElementById('simMonthlyCharges').value),
+                    complaints: parseInt(document.getElementById('simComplaints').value),
+                    internetService: document.getElementById('simInternet').value,
+                    techSupport: document.getElementById('simTechSupport').value,
+                    onlineSecurity: document.getElementById('simOnlineSecurity').value,
+                    paymentMethod: document.getElementById('simPayment').value
+                };
+
+                fetch('/risk-analysis/simulate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById('simResultContainer').style.display = 'block';
+                        document.getElementById('resScore').textContent = data.riskScore + '/100';
+                        document.getElementById('resMeterLabel').textContent = data.riskScore + ' / 100 Points';
+
+                        const riskBadge = document.getElementById('resRiskBadge');
+                        riskBadge.textContent = data.riskLevelDisplayName;
+                        riskBadge.className = 'badge fs-6 ' + 
+                            (data.riskLevel === 'HIGH' ? 'badge-risk-high' : (data.riskLevel === 'MEDIUM' ? 'badge-risk-medium' : 'badge-risk-low'));
+
+                        const progressBar = document.getElementById('resProgressBar');
+                        progressBar.style.width = data.riskScore + '%';
+                        progressBar.className = 'progress-bar ' + 
+                            (data.riskScore >= 61 ? 'bg-danger' : (data.riskScore >= 31 ? 'bg-warning' : 'bg-success'));
+
+                        document.getElementById('resScore').className = 'display-5 fw-bold ' + 
+                            (data.riskScore >= 61 ? 'text-danger' : (data.riskScore >= 31 ? 'text-warning' : 'text-success'));
+
+                        document.getElementById('resExplanation').textContent = data.explanation;
+                        document.getElementById('resDiscount').textContent = data.discountOffer;
+                        document.getElementById('resLoyalty').textContent = data.loyaltyBenefit;
+                        document.getElementById('resSupport').textContent = data.prioritySupport;
+
+                        const factorsList = document.getElementById('resFactorsList');
+                        factorsList.innerHTML = '';
+                        if (data.contributingFactors && data.contributingFactors.length > 0) {
+                            data.contributingFactors.forEach(factor => {
+                                const badge = document.createElement('span');
+                                badge.className = 'badge bg-danger-subtle text-danger border border-danger';
+                                badge.textContent = factor;
+                                factorsList.appendChild(badge);
+                            });
+                        } else {
+                            factorsList.innerHTML = '<span class="text-success small"><i class="fa-solid fa-circle-check me-1"></i>No risk rules triggered!</span>';
+                        }
+
+                        document.getElementById('simResultContainer').scrollIntoView({ behavior: 'smooth' });
+                    } else {
+                        alert("Simulation error: " + data.message);
+                    }
+                })
+                .catch(err => alert("Evaluation failed: " + err));
+            });
+        }
+    });
+</script>
+</body>
+</html>

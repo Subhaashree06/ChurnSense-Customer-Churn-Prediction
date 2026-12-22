@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: header-head(${customer.customerName} + ' - 360 Profile')}"></head>
+<body>
+<nav th:replace="~{fragments/header :: navbar}"></nav>
+<div th:replace="~{fragments/header :: alerts}"></div>
+<div th:replace="~{fragments/header :: upload-modal}"></div>
+
+<div class="container-fluid px-4 py-3">
+    <!-- Breadcrumb & Actions -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-1">
+                    <li class="breadcrumb-item"><a th:href="@{/dashboard}">Dashboard</a></li>
+                    <li class="breadcrumb-item"><a th:href="@{/customers}">Customers</a></li>
+                    <li class="breadcrumb-item active" th:text="${customer.customerId}">CS-10001</li>
+                </ol>
+            </nav>
+            <h3 class="fw-bold mb-0">
+                <span th:text="${customer.customerName}">Jane Doe</span>
+                <span class="badge ms-2"
+                      th:if="${customer.riskLevel != null}"
+                      th:classappend="${customer.riskLevel.name() == 'HIGH' ? 'badge-risk-high' : (customer.riskLevel.name() == 'MEDIUM' ? 'badge-risk-medium' : 'badge-risk-low')}"
+                      th:text="${customer.riskLevel.displayName}">High Risk</span>
+            </h3>
+        </div>
+        <div class="d-flex gap-2 mt-3 mt-md-0">
+            <a th:href="@{/customers/edit/{id}(id=${customer.id})}" class="btn btn-outline-secondary btn-sm">
+                <i class="fa-solid fa-pen me-1"></i> Edit Profile
+            </a>
+            <a th:href="@{/customers}" class="btn btn-outline-dark btn-sm">
+                <i class="fa-solid fa-arrow-left me-1"></i> Back to Customers
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Left Column: Customer 360, Usage, Financial -->
+        <div class="col-lg-5">
+            <!-- Account Overview Card -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    <i class="fa-solid fa-id-card text-primary me-2"></i>Account & Demographics
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <span class="text-muted small d-block">Customer ID</span>
+                            <strong th:text="${customer.customerId}">CS-10001</strong>
+                        </div>
+                        <div class="col-6">
+                            <span class="text-muted small d-block">Gender & Senior</span>
+                            <span th:text="${customer.gender} + (${customer.seniorCitizen == 'Yes'} ? ' (Senior Citizen)' : '')">Female</span>
+                        </div>
+                        <div class="col-6">
+                            <span class="text-muted small d-block">Partner & Dependents</span>
+                            <span th:text="'Partner: ' + ${customer.partner} + ' | Dep: ' + ${customer.dependents}">Partner: Yes</span>
+                        </div>
+                        <div class="col-6">
+                            <span class="text-muted small d-block">Tenure</span>
+                            <strong class="text-primary" th:text="${customer.tenure} + ' Months'">12 Months</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Services & Subscriptions Card -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    <i class="fa-solid fa-network-wired text-info me-2"></i>Subscribed Services & Add-ons
+                </div>
+                <div class="card-body p-0">
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span><i class="fa-solid fa-wifi text-primary me-2"></i>Internet Service</span>
+                            <span class="badge bg-primary" th:text="${customer.internetService}">Fiber optic</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span><i class="fa-solid fa-phone text-secondary me-2"></i>Phone Service</span>
+                            <span class="badge bg-light text-dark border" th:text="${customer.phoneService} + (${customer.multipleLines == 'Yes'} ? ' (Multiple Lines)' : '')">Yes</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span><i class="fa-solid fa-shield-halved text-success me-2"></i>Online Security</span>
+                            <span class="badge" th:classappend="${customer.onlineSecurity == 'Yes' ? 'bg-success' : 'bg-secondary'}" th:text="${customer.onlineSecurity}">No</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span><i class="fa-solid fa-headset text-warning me-2"></i>Tech Support</span>
+                            <span class="badge" th:classappend="${customer.techSupport == 'Yes' ? 'bg-success' : 'bg-danger'}" th:text="${customer.techSupport}">No</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span><i class="fa-solid fa-cloud-arrow-up text-info me-2"></i>Online Backup</span>
+                            <span class="badge" th:classappend="${customer.onlineBackup == 'Yes' ? 'bg-success' : 'bg-secondary'}" th:text="${customer.onlineBackup}">No</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span><i class="fa-solid fa-tv text-purple me-2"></i>Streaming TV / Movies</span>
+                            <span class="badge bg-light text-dark border" th:text="'TV: ' + ${customer.streamingTV} + ' | Movie: ' + ${customer.streamingMovies}">TV: Yes</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Billing, Payment & Complaints -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    <i class="fa-solid fa-receipt text-success me-2"></i>Billing, Payment & Complaints
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <span class="text-muted small d-block">Contract Type</span>
+                            <span class="badge bg-light text-dark border fs-6" th:text="${customer.contract}">Month-to-month</span>
+                        </div>
+                        <div class="col-6">
+                            <span class="text-muted small d-block">Payment Method</span>
+                            <strong th:text="${customer.paymentMethod}">Electronic check</strong>
+                        </div>
+                        <div class="col-6">
+                            <span class="text-muted small d-block">Monthly Charges</span>
+                            <h4 class="text-success fw-bold mb-0" th:text="'$' + ${customer.monthlyCharges}">$75.50</h4>
+                        </div>
+                        <div class="col-6">
+                            <span class="text-muted small d-block">Total Lifetime Spend</span>
+                            <h4 class="fw-bold mb-0" th:text="'$' + ${customer.totalCharges}">$906.00</h4>
+                        </div>
+                        <div class="col-12">
+                            <div class="p-2 border rounded d-flex justify-content-between align-items-center"
+                                 th:classappend="${customer.complaints >= 2 ? 'bg-danger-subtle border-danger' : 'bg-light'}">
+                                <div>
+                                    <i class="fa-solid fa-circle-exclamation text-danger me-2"></i>
+                                    <strong>Support Complaints Logged:</strong>
+                                </div>
+                                <span class="badge fs-6" th:classappend="${customer.complaints >= 2 ? 'bg-danger' : (customer.complaints >= 1 ? 'bg-warning text-dark' : 'bg-success')}"
+                                      th:text="${customer.complaints}">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: ML Churn Prediction, Risk Diagnostics & Retention Strategy -->
+        <div class="col-lg-7">
+            <!-- ML Churn Prediction Card -->
+            <div class="card shadow-sm mb-4 border-top border-4"
+                 th:classappend="${customer.riskLevel != null and customer.riskLevel.name() == 'HIGH' ? 'border-danger' : (customer.riskLevel != null and customer.riskLevel.name() == 'MEDIUM' ? 'border-warning' : 'border-success')}">
+                <div class="card-header d-flex justify-content-between align-items-center bg-white">
+                    <span class="fw-bold">
+                        <i class="fa-solid fa-brain text-primary me-2"></i>Module 2: Machine Learning Churn Prediction
+                    </span>
+                    <span class="badge bg-dark" th:text="'Algorithm: ' + (${customer.algorithmUsed != null ? customer.algorithmUsed : 'Random Forest'})">
+                        Random Forest
+                    </span>
+                </div>
+                <div class="card-body">
+                    <div class="row align-items-center mb-4">
+                        <div class="col-md-5 text-center border-end">
+                            <div class="text-muted small mb-1">Churn Probability</div>
+                            <div class="display-5 fw-bold"
+                                 th:classappend="${customer.churnProbability >= 0.70 ? 'text-danger' : (customer.churnProbability >= 0.35 ? 'text-warning' : 'text-success')}"
+                                 th:text="${customer.churnProbability != null ? #numbers.formatDecimal(customer.churnProbability * 100, 1, 1) + '%' : 'N/A'}">
+                                78.4%
+                            </div>
+                            <div class="mt-2">
+                                <span class="badge fs-6"
+                                      th:if="${customer.predictedChurn != null}"
+                                      th:classappend="${customer.predictedChurn == 'Yes' ? 'bg-danger' : 'bg-success'}"
+                                      th:text="'Likely to Leave: ' + ${customer.predictedChurn}">
+                                    Likely to Leave: Yes
+                                </span>
+                            </div>
+                        </div>
+                        <div class="col-md-7 ps-md-4">
+                            <div class="mb-2 d-flex justify-content-between">
+                                <span class="fw-semibold small">Risk Classification:</span>
+                                <span class="badge"
+                                      th:if="${customer.riskLevel != null}"
+                                      th:classappend="${customer.riskLevel.name() == 'HIGH' ? 'badge-risk-high' : (customer.riskLevel.name() == 'MEDIUM' ? 'badge-risk-medium' : 'badge-risk-low')}"
+                                      th:text="${customer.riskLevel.displayName}">HIGH RISK</span>
+                            </div>
+                            <div class="progress progress-prob mb-3" style="height: 12px;">
+                                <div class="progress-bar" role="progressbar"
+                                     th:if="${customer.churnProbability != null}"
+                                     th:classappend="${customer.churnProbability >= 0.70 ? 'bg-danger' : (customer.churnProbability >= 0.35 ? 'bg-warning' : 'bg-success')}"
+                                     th:style="'width: ' + ${customer.churnProbability * 100} + '%'">
+                                </div>
+                            </div>
+                            <form th:action="@{/customers/{id}/predict(id=${customer.id})}" method="post" class="d-flex gap-2">
+                                <select class="form-select form-select-sm" name="algorithm">
+                                    <option value="Random Forest" th:selected="${customer.algorithmUsed == 'Random Forest'}">Random Forest</option>
+                                    <option value="Decision Tree (J48)" th:selected="${customer.algorithmUsed == 'Decision Tree (J48)'}">Decision Tree (J48)</option>
+                                    <option value="Logistic Regression" th:selected="${customer.algorithmUsed == 'Logistic Regression'}">Logistic Regression</option>
+                                </select>
+                                <button type="submit" class="btn btn-sm btn-primary text-nowrap">
+                                    <i class="fa-solid fa-play me-1"></i> Re-Predict
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Module 3: Explainable Risk Factors -->
+                    <div class="risk-explanation-box mb-4">
+                        <h6 class="fw-bold text-danger mb-2">
+                            <i class="fa-solid fa-magnifying-glass-chart me-2"></i>Module 3: Why May This Customer Leave? (Explainability Diagnostic)
+                        </h6>
+                        <p class="mb-0 text-dark small" th:text="${customer.riskFactorsExplanation != null ? customer.riskFactorsExplanation : 'Model analysis in progress.'}">
+                            Customer is categorized as High Risk. Primary churn drivers include: Month-to-month contract provides zero switching friction. High complaint frequency (3 unresolved service tickets). High-speed Fiber optic connection lacks Tech Support coverage.
+                        </p>
+                    </div>
+
+                    <!-- Module 3: Retention Recommendation -->
+                    <div class="retention-box">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h6 class="fw-bold text-success mb-0">
+                                <i class="fa-solid fa-bullseye me-2"></i>Personalized Retention Recommendation Strategy
+                            </h6>
+                            <span class="badge bg-success">Actionable</span>
+                        </div>
+                        <div class="bg-white p-3 rounded border small mb-3">
+                            <pre class="mb-0" style="white-space: pre-wrap; font-family: inherit;" th:text="${customer.retentionRecommendation != null ? customer.retentionRecommendation : 'Generate tailored renewal discount and assign priority support.'}">
+Strategy: Immediate proactive outbound outreach required. Offer long-term renewal package with high financial incentive.
+Discount: 25% Discount on 12-Month Contract Renewal + $40 Bill Credit Voucher
+Loyalty Benefit: Complimentary Speed Boost (+100 Mbps) & Free Streaming Bundle for 6 Months
+Priority Support: Dedicated Senior Retention Concierge with 1-Hour SLA & Proactive Technical Follow-up
+                            </pre>
+                        </div>
+                        <div class="d-flex justify-content-end gap-2">
+                            <a th:href="@{/retention}" class="btn btn-sm btn-outline-success">
+                                <i class="fa-solid fa-clipboard-check me-1"></i> Log in Retention Action Board
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<div th:replace="~{fragments/footer :: scripts}"></div>
+</body>
+</html>

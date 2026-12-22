@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: header-head('Explainable Risk & Retention')}"></head>
+<body>
+<nav th:replace="~{fragments/header :: navbar}"></nav>
+<div th:replace="~{fragments/header :: alerts}"></div>
+<div th:replace="~{fragments/header :: upload-modal}"></div>
+
+<div class="container-fluid px-4 py-3">
+    <!-- Header -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4">
+        <div>
+            <h3 class="fw-bold mb-1">
+                <i class="fa-solid fa-hand-holding-heart text-primary me-2"></i>Module 3: Explainable Risk & Retention Recommendations
+            </h3>
+            <p class="text-muted small mb-0">
+                Transparent risk attribution diagnostics, explainable churn driver analysis, and tailored retention packages (discounts, loyalty benefits, priority support).
+            </p>
+        </div>
+        <div class="d-flex gap-2 mt-3 mt-md-0">
+            <form th:action="@{/retention/generate-for-all}" method="post" class="d-inline">
+                <button type="submit" class="btn btn-outline-primary btn-sm">
+                    <i class="fa-solid fa-wand-magic-sparkles me-1"></i> Refresh All Strategies
+                </button>
+            </form>
+            <a th:href="@{/reports/print}" target="_blank" class="btn btn-outline-secondary btn-sm">
+                <i class="fa-solid fa-print me-1"></i> Retention Action Report
+            </a>
+        </div>
+    </div>
+
+    <!-- Risk Level Filter Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <a th:href="@{/retention(riskLevel='HIGH')}" class="text-decoration-none">
+                <div class="card h-100 shadow-sm border-2"
+                     th:classappend="${selectedRisk == 'HIGH' ? 'border-danger bg-danger-subtle' : 'border-danger-subtle'}">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="badge bg-danger mb-1">High Risk (Prob &ge; 70%)</span>
+                                <h3 class="fw-bold text-danger mb-0" th:text="${stats.highRiskCount}">0</h3>
+                                <div class="text-muted small mt-1">Requires urgent outbound retention outreach</div>
+                            </div>
+                            <i class="fa-solid fa-triangle-exclamation text-danger fa-2x opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-4">
+            <a th:href="@{/retention(riskLevel='MEDIUM')}" class="text-decoration-none">
+                <div class="card h-100 shadow-sm border-2"
+                     th:classappend="${selectedRisk == 'MEDIUM' ? 'border-warning bg-warning-subtle' : 'border-warning-subtle'}">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="badge bg-warning text-dark mb-1">Medium Risk (35% &le; Prob &lt; 70%)</span>
+                                <h3 class="fw-bold text-warning mb-0" th:text="${stats.mediumRiskCount}">0</h3>
+                                <div class="text-muted small mt-1">Incentivize contract commitment & service add-ons</div>
+                            </div>
+                            <i class="fa-solid fa-circle-exclamation text-warning fa-2x opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-4">
+            <a th:href="@{/retention(riskLevel='LOW')}" class="text-decoration-none">
+                <div class="card h-100 shadow-sm border-2"
+                     th:classappend="${selectedRisk == 'LOW' ? 'border-success bg-success-subtle' : 'border-success-subtle'}">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="badge bg-success mb-1">Low Risk (Prob &lt; 35%)</span>
+                                <h3 class="fw-bold text-success mb-0" th:text="${stats.lowRiskCount}">0</h3>
+                                <div class="text-muted small mt-1">Sustain engagement & reward account loyalty</div>
+                            </div>
+                            <i class="fa-solid fa-circle-check text-success fa-2x opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Strategy Playbook Banner -->
+    <div class="card shadow-sm mb-4 border-info">
+        <div class="card-header bg-info-subtle text-dark d-flex justify-content-between align-items-center">
+            <span class="fw-bold">
+                <i class="fa-solid fa-book-bookmark text-info me-2"></i>Automated Retention Strategy Playbook Matrix
+            </span>
+            <span class="badge bg-info text-dark">Rule & ML Driven</span>
+        </div>
+        <div class="card-body p-0">
+            <div class="row g-0 text-center border-bottom">
+                <div class="col-md-4 p-3 border-end">
+                    <div class="badge badge-risk-high mb-2">High-Risk Strategy</div>
+                    <ul class="list-unstyled text-start small mb-0">
+                        <li class="mb-1"><i class="fa-solid fa-tag text-danger me-1"></i> <strong>Discount:</strong> 25% on 12-Mo Contract + $40 Bill Credit</li>
+                        <li class="mb-1"><i class="fa-solid fa-gift text-success me-1"></i> <strong>Loyalty:</strong> Free +100Mbps Speed Boost + 6 Mo Streaming</li>
+                        <li><i class="fa-solid fa-headset text-primary me-1"></i> <strong>Priority Support:</strong> Dedicated Senior Concierge, 1-Hr SLA</li>
+                    </ul>
+                </div>
+                <div class="col-md-4 p-3 border-end">
+                    <div class="badge badge-risk-medium mb-2">Medium-Risk Strategy</div>
+                    <ul class="list-unstyled text-start small mb-0">
+                        <li class="mb-1"><i class="fa-solid fa-tag text-warning me-1"></i> <strong>Discount:</strong> 15% Annual Upgrade Incentive</li>
+                        <li class="mb-1"><i class="fa-solid fa-gift text-success me-1"></i> <strong>Loyalty:</strong> Free Tech Support Addon + 500 Loyalty Points</li>
+                        <li><i class="fa-solid fa-headset text-primary me-1"></i> <strong>Priority Support:</strong> Priority Call Queue & Account Health Check</li>
+                    </ul>
+                </div>
+                <div class="col-md-4 p-3">
+                    <div class="badge badge-risk-low mb-2">Low-Risk Strategy</div>
+                    <ul class="list-unstyled text-start small mb-0">
+                        <li class="mb-1"><i class="fa-solid fa-tag text-success me-1"></i> <strong>Discount:</strong> 5% Anniversary Rebate</li>
+                        <li class="mb-1"><i class="fa-solid fa-gift text-success me-1"></i> <strong>Loyalty:</strong> VIP Access to Annual Hardware Upgrade</li>
+                        <li><i class="fa-solid fa-headset text-primary me-1"></i> <strong>Priority Support:</strong> Standard 24/7 Premium Tier Support</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Customers In Selected Risk Tier -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center bg-white">
+            <span class="fw-bold">
+                <i class="fa-solid fa-list-check text-primary me-2"></i>
+                <span>Customers Filtered by <span class="badge" th:classappend="${selectedRisk == 'HIGH' ? 'bg-danger' : (selectedRisk == 'MEDIUM' ? 'bg-warning text-dark' : 'bg-success')}" th:text="${selectedRisk}">HIGH</span> Risk Tier</span>
+            </span>
+            <span class="text-muted small" th:text="${customers.size()} + ' Customers Listed'">0 Customers</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Customer</th>
+                        <th>Contract & Tenure</th>
+                        <th>Monthly Spend</th>
+                        <th>Complaints</th>
+                        <th>Churn Prob</th>
+                        <th>Why Customer May Leave (Explainability)</th>
+                        <th>Personalized Retention Recommendation</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="c : ${customers}">
+                        <td>
+                            <a th:href="@{/customers/{id}(id=${c.id})}" class="fw-bold text-decoration-none" th:text="${c.customerId}">CS-1001</a>
+                            <div class="small text-muted" th:text="${c.customerName}">Customer Name</div>
+                        </td>
+                        <td>
+                            <span class="badge bg-light text-dark border" th:text="${c.contract}">Month-to-month</span>
+                            <div class="small text-muted" th:text="${c.tenure} + ' months active'">6 months</div>
+                        </td>
+                        <td class="fw-semibold" th:text="'$' + ${c.monthlyCharges}">$85.00</td>
+                        <td>
+                            <span class="badge" th:classappend="${c.complaints >= 2 ? 'bg-danger' : (c.complaints >= 1 ? 'bg-warning text-dark' : 'bg-success')}"
+                                  th:text="${c.complaints}">2</span>
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="fw-bold"
+                                      th:classappend="${c.churnProbability >= 0.70 ? 'text-danger' : (c.churnProbability >= 0.35 ? 'text-warning' : 'text-success')}"
+                                      th:text="${c.churnProbability != null ? #numbers.formatDecimal(c.churnProbability * 100, 1, 1) + '%' : 'N/A'}">
+                                    85%
+                                </span>
+                            </div>
+                        </td>
+                        <td class="small" style="max-width: 320px;">
+                            <div class="text-muted" th:text="${c.riskFactorsExplanation != null ? c.riskFactorsExplanation : 'Month-to-month flexibility and service complaints.'}">
+                                Risk factor explanation
+                            </div>
+                        </td>
+                        <td class="small" style="max-width: 300px;">
+                            <div class="p-2 rounded bg-light border">
+                                <strong class="text-success d-block"><i class="fa-solid fa-gift me-1"></i>Tailored Package:</strong>
+                                <span th:text="${c.retentionRecommendation != null ? c.retentionRecommendation : '25% discount on renewal + dedicated concierge'}">Recommendation</span>
+                            </div>
+                        </td>
+                        <td>
+                            <a th:href="@{/customers/{id}(id=${c.id})}" class="btn btn-sm btn-outline-primary text-nowrap">
+                                <i class="fa-solid fa-arrow-up-right-from-square me-1"></i> Open Profile
+                            </a>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(customers)}">
+                        <td colspan="8" class="text-center py-4 text-muted">
+                            <i class="fa-solid fa-check-circle fa-2x text-success mb-2 d-block"></i>
+                            No customers found in this risk category. Select another tier above.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<div th:replace="~{fragments/footer :: scripts}"></div>
+</body>
+</html>

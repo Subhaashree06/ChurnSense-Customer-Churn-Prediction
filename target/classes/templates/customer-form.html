@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: header-head(${isEdit ? 'Edit Customer' : 'Add New Customer'})}"></head>
+<body>
+<nav th:replace="~{fragments/header :: navbar}"></nav>
+<div th:replace="~{fragments/header :: alerts}"></div>
+<div th:replace="~{fragments/header :: upload-modal}"></div>
+
+<div class="container-fluid px-4 py-3">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- Breadcrumb -->
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-2">
+                    <li class="breadcrumb-item"><a th:href="@{/dashboard}">Dashboard</a></li>
+                    <li class="breadcrumb-item"><a th:href="@{/customers}">Customers</a></li>
+                    <li class="breadcrumb-item active" th:text="${isEdit ? 'Edit Profile' : 'New Registration'}">Add Customer</li>
+                </ol>
+            </nav>
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white py-3">
+                    <h4 class="fw-bold mb-0 text-primary">
+                        <i class="fa-solid fa-user-gear me-2"></i>
+                        <span th:text="${isEdit ? 'Update Customer Profile' : 'Customer Registration & Profile Setup'}">Customer Form</span>
+                    </h4>
+                    <p class="text-muted small mb-0 mt-1">
+                        Enter customer demographic, service subscriptions, and billing data. ChurnSense will automatically run Weka machine learning churn prediction upon saving.
+                    </p>
+                </div>
+
+                <div class="card-body p-4">
+                    <form th:action="@{/customers/save}" th:object="${customer}" method="post">
+                        <input type="hidden" th:field="*{id}" />
+
+                        <!-- Section 1: Customer Profile & Demographics -->
+                        <h6 class="fw-bold text-secondary text-uppercase border-bottom pb-2 mb-3">
+                            <i class="fa-solid fa-user me-2"></i>1. Profile & Demographics
+                        </h6>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-3">
+                                <label class="form-label fw-semibold">Customer ID</label>
+                                <input type="text" class="form-control" th:field="*{customerId}" placeholder="e.g. CS-10023">
+                                <div class="form-text">Leave blank to auto-generate.</div>
+                            </div>
+                            <div class="col-md-5">
+                                <label class="form-label fw-semibold">Full Name *</label>
+                                <input type="text" class="form-control" th:field="*{customerName}" required placeholder="e.g. Alex Morgan">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label fw-semibold">Gender</label>
+                                <select class="form-select" th:field="*{gender}">
+                                    <option value="Female">Female</option>
+                                    <option value="Male">Male</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label fw-semibold">Senior Citizen</label>
+                                <select class="form-select" th:field="*{seniorCitizen}">
+                                    <option value="No">No</option>
+                                    <option value="Yes">Yes</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-semibold">Has Partner</label>
+                                <select class="form-select" th:field="*{partner}">
+                                    <option value="No">No</option>
+                                    <option value="Yes">Yes</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-semibold">Has Dependents</label>
+                                <select class="form-select" th:field="*{dependents}">
+                                    <option value="No">No</option>
+                                    <option value="Yes">Yes</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-semibold">Tenure (Months) *</label>
+                                <input type="number" class="form-control" th:field="*{tenure}" min="1" max="100" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-semibold">Contract Commitment *</label>
+                                <select class="form-select" th:field="*{contract}" required>
+                                    <option value="Month-to-month">Month-to-month</option>
+                                    <option value="One year">One year</option>
+                                    <option value="Two year">Two year</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Section 2: Telecom & Digital Services -->
+                        <h6 class="fw-bold text-secondary text-uppercase border-bottom pb-2 mb-3">
+                            <i class="fa-solid fa-wifi me-2"></i>2. Telecommunication & Value-Added Services
+                        </h6>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-3">
+                                <label class="form-label fw-semibold">Phone Service</label>
+                                <select class="form-select" th:field="*{phoneService}">
+                                    <option value="Yes">Yes</option>
+                                    <option value="No">No</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-semibold">Multiple Lines</label>
+                                <select class="form-select" th:field="*{multipleLines}">
+                                    <option value="No">No</option>
+                                    <option value="Yes">Yes</option>
+                                    <option value="No phone service">No phone service</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-semibold">Internet Service *</label>
+                                <select class="form-select" th:field="*{internetService}" required>
+                                    <option value="Fiber optic">Fiber optic</option>
+                                    <option value="DSL">DSL</option>
+                                    <option value="No">No</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-semibold">Online Security</label>
+                                <select class="form-select" th:field="*{onlineSecurity}">
+                                    <option value="No">No</option>
+                                    <option value="Yes">Yes</option>
+                                    <option value="No internet service">No internet service</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-semibold">Online Backup</label>
+                                <select class="form-select" th:field="*{onlineBackup}">
+                                    <option value="No">No</option>
+                                    <option value="Yes">Yes</option>
+                                    <option value="No internet service">No internet service</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-semibold">Device Protection</label>
+                                <select class="form-select" th:field="*{deviceProtection}">
+                                    <option value="No">No</option>
+                                    <option value="Yes">Yes</option>
+                                    <option value="No internet service">No internet service</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-semibold">Tech Support Addon</label>
+                                <select class="form-select" th:field="*{techSupport}">
+                                    <option value="No">No</option>
+                                    <option value="Yes">Yes</option>
+                                    <option value="No internet service">No internet service</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-semibold">Streaming TV</label>
+                                <select class="form-select" th:field="*{streamingTV}">
+                                    <option value="No">No</option>
+                                    <option value="Yes">Yes</option>
+                                    <option value="No internet service">No internet service</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Section 3: Billing, Payments & Support Friction -->
+                        <h6 class="fw-bold text-secondary text-uppercase border-bottom pb-2 mb-3">
+                            <i class="fa-solid fa-credit-card me-2"></i>3. Billing, Payment & Customer Complaints
+                        </h6>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">Payment Method *</label>
+                                <select class="form-select" th:field="*{paymentMethod}" required>
+                                    <option value="Electronic check">Electronic check</option>
+                                    <option value="Mailed check">Mailed check</option>
+                                    <option value="Bank transfer (automatic)">Bank transfer (automatic)</option>
+                                    <option value="Credit card (automatic)">Credit card (automatic)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label fw-semibold">Paperless Billing</label>
+                                <select class="form-select" th:field="*{paperlessBilling}">
+                                    <option value="Yes">Yes</option>
+                                    <option value="No">No</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-semibold">Monthly Charges ($) *</label>
+                                <input type="number" step="0.01" class="form-control" th:field="*{monthlyCharges}" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-semibold">Total Lifetime Charges ($)</label>
+                                <input type="number" step="0.01" class="form-control" th:field="*{totalCharges}" placeholder="Auto-calculated if blank">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-semibold text-danger">Support Complaints Count *</label>
+                                <input type="number" class="form-control" th:field="*{complaints}" min="0" max="20" required>
+                                <div class="form-text">Logged customer service complaints.</div>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-semibold">Historical Churn (Ground Truth)</label>
+                                <select class="form-select" th:field="*{churn}">
+                                    <option value="No">No (Retained)</option>
+                                    <option value="Yes">Yes (Churned)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Preferred ML Model for Scoring</label>
+                                <select class="form-select" th:field="*{algorithmUsed}">
+                                    <option value="Random Forest">Random Forest (High Ensemble Accuracy)</option>
+                                    <option value="Decision Tree (J48)">Decision Tree (J48 - High Explainability)</option>
+                                    <option value="Logistic Regression">Logistic Regression (Probabilistic)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2 border-top pt-3">
+                            <a th:href="@{/customers}" class="btn btn-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-primary px-4">
+                                <i class="fa-solid fa-floppy-disk me-1"></i> Save & Predict Churn
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<div th:replace="~{fragments/footer :: scripts}"></div>
+</body>
+</html>

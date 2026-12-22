@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+</head>
+<body>
+<footer th:fragment="footer" class="mt-auto">
+    <div class="container-fluid px-4 d-flex flex-column flex-md-row justify-content-between align-items-center">
+        <div>
+            <strong>ChurnSense</strong> &copy; 2026 &bull; Intelligent Customer Behaviour Analysis, Churn Prediction and Retention Recommendation System
+        </div>
+        <div class="mt-2 mt-md-0 small">
+            <span class="badge bg-secondary me-2">Java 21</span>
+            <span class="badge bg-primary me-2">Spring Boot 3</span>
+            <span class="badge bg-success me-2">Weka ML</span>
+            <span class="badge bg-info text-dark">Chart.js</span>
+        </div>
+    </div>
+</footer>
+
+<div th:fragment="scripts">
+    <!-- Bootstrap 5 Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Chart.js 4 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</div>
+</body>
+</html>
