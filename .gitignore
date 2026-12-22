@@ -1,0 +1,18 @@
+# Maven build files
+target/
+
+# Logs
+logs/
+*.log
+
+# IDE files
+.idea/
+*.iml
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.bak
